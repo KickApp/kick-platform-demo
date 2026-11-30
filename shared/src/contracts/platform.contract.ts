@@ -65,7 +65,6 @@ import {
     platformCatalogItemsListResponseSchema,
     platformCatalogItemsPathParamsSchema,
     platformCatalogItemUpdateBodySchema,
-    platformCatalogItemUpdateResponseSchema,
 } from "../schemas/catalog-item.schema";
 import {
     platformInvoiceCreateBodySchema,
@@ -1082,7 +1081,7 @@ const catalogItemsContract = c.router(
             pathParams: platformCatalogItemPathParamsSchema,
             body: platformCatalogItemUpdateBodySchema,
             responses: {
-                200: platformCatalogItemUpdateResponseSchema,
+                200: platformCatalogItemResponseSchema,
                 ...errorResponses,
             },
         },

@@ -490,12 +490,12 @@ intentionally left out:
   otherwise). Prices are embedded in the item and immutable: they are written
   only through `create.prices` and `update.prices`, an ordered batch of
   `create`/`update`/`delete` operations saved together with the item's own
-  fields or not at all, and `update` answers `createdPrices` keyed by each
-  create's `clientId`. The prices editor relies on that ordering: "add a
-  default price and archive the old default" is one batch, because the
+  fields or not at all, and `update` answers `{ catalogItem }` like `get`
+  (a new price shows up in the item's `prices`). The prices editor relies on
+  that ordering: "add a default price and archive the old default" is one batch, because the
   create moves the default before the archive runs, and archiving the
   current default on its own answers 409. The upstream refines (an update
-  operation sending at least one field, unique `clientId`s, "at least one
+  operation sending at least one field, "at least one
   field" on the body) are left off like the other refines. Deleting an item
   used on invoices answers 409, and the row then highlights Archive.
   `receivablesAccountId` and `classIds` are vendored but never written by the

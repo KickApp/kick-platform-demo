@@ -13,8 +13,6 @@ import {
 import { formatDateTime } from "../lib/format";
 import { ErrorMessageBox } from "./StatusMessage";
 
-const NEW_PRICE_CLIENT_ID = "new-price";
-
 /**
  * Prices are immutable, so a price change is a new price plus archiving the
  * old one. The add form sends both as one ordered `update` batch — the new
@@ -66,7 +64,6 @@ export function CatalogItemPricesEditor({
         const operations: PlatformCatalogItemPriceOperation[] = [
             {
                 op: "create",
-                clientId: NEW_PRICE_CLIENT_ID,
                 unitAmount: parsedAmount,
                 currency: "usd",
                 ...(isDefault && { isDefault: true }),

@@ -64,7 +64,6 @@ export function CreateCatalogItemForm({
             prices: [
                 {
                     op: "create" as const,
-                    clientId: "starting-price",
                     unitAmount: parsedAmount,
                     currency: "usd",
                     isDefault: true,
