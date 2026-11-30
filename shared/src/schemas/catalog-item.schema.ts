@@ -135,14 +135,9 @@ export const platformCatalogItemResponseSchema = z.object({
 
 const priceDescriptionSchema = z.string().max(1000).nullable().optional();
 
-/**
- * `clientId` is the caller's own reference for the new price, unique within
- * the request; the update response maps it to the created price id.
- */
 export const platformCatalogItemPriceCreateOperationSchema = z
     .object({
         op: z.literal("create"),
-        clientId: z.string().min(1).max(255),
         unitAmount: z
             .number()
             .finite()
@@ -180,8 +175,8 @@ export const platformCatalogItemPriceDeleteOperationSchema = z
  * Applied in order, in the same transaction as the item's own changes. An
  * item with prices must keep an active one, its default price can't be
  * archived or deleted, and a price used on invoices can't be deleted; each of
- * those answers 409. The upstream "update sends at least one field" and
- * "unique clientId" refines are left off like the other refines.
+ * those answers 409. The upstream "update sends at least one field" refine is
+ * left off like the other refines.
  */
 export const platformCatalogItemPriceOperationSchema = z.discriminatedUnion(
     "op",
@@ -254,18 +249,4 @@ export const platformCatalogItemUpdateBodySchema = z
 
 export type PlatformCatalogItemUpdateBody = z.infer<
     typeof platformCatalogItemUpdateBodySchema
->;
-
-export const platformCatalogItemUpdateResponseSchema =
-    platformCatalogItemResponseSchema.extend({
-        createdPrices: z.array(
-            z.object({
-                clientId: z.string(),
-                priceId: z.string().uuid(),
-            }),
-        ),
-    });
-
-export type PlatformCatalogItemUpdateResponse = z.infer<
-    typeof platformCatalogItemUpdateResponseSchema
 >;

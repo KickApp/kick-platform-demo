@@ -246,13 +246,13 @@ curl -s "http://localhost:4001/api/platform/v1/workspaces/<uuid>/catalog-items?e
 # entity already has the name)
 curl -s -X POST "http://localhost:4001/api/platform/v1/workspaces/<uuid>/catalog-items" \
   -H "Content-Type: application/json" \
-  -d '{"entityId": "<uuid>", "name": "Monthly bookkeeping", "type": "service", "currency": "usd", "revenueAccountId": "<uuid>", "prices": [{"op": "create", "clientId": "p1", "unitAmount": 500, "currency": "usd", "isDefault": true}]}'
+  -d '{"entityId": "<uuid>", "name": "Monthly bookkeeping", "type": "service", "currency": "usd", "revenueAccountId": "<uuid>", "prices": [{"op": "create", "unitAmount": 500, "currency": "usd", "isDefault": true}]}'
 
 # Change a price: create the new default and archive the old one in one
 # ordered batch (409 when a batch would leave the default archived)
 curl -s -X PATCH "http://localhost:4001/api/platform/v1/workspaces/<uuid>/catalog-items/<uuid>" \
   -H "Content-Type: application/json" \
-  -d '{"prices": [{"op": "create", "clientId": "p2", "unitAmount": 650, "currency": "usd", "isDefault": true}, {"op": "update", "priceId": "<uuid>", "active": false}]}'
+  -d '{"prices": [{"op": "create", "unitAmount": 650, "currency": "usd", "isDefault": true}, {"op": "update", "priceId": "<uuid>", "active": false}]}'
 
 # Archive a catalog item (deleting one used on invoices answers 409)
 curl -s -X PATCH "http://localhost:4001/api/platform/v1/workspaces/<uuid>/catalog-items/<uuid>" \
