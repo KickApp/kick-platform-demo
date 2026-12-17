@@ -17,6 +17,7 @@ const TABS = [
     { path: "opening-balances", label: "Opening balances" },
     { path: "plaid-connections", label: "Plaid connections" },
     { path: "financial-accounts", label: "Financial accounts" },
+    { path: "bank-reconciliations", label: "Bank reconciliations" },
     { path: "transactions", label: "Transactions" },
     { path: "counterparties", label: "Counterparties" },
     { path: "catalog-items", label: "Catalog items" },

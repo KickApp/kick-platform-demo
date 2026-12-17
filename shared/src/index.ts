@@ -9,6 +9,7 @@ export * from "./schemas/organization.schema";
 export * from "./schemas/entity.schema";
 export * from "./schemas/query.schema";
 export * from "./schemas/financial-account.schema";
+export * from "./schemas/bank-reconciliation.schema";
 export * from "./schemas/plaid-connection.schema";
 export * from "./schemas/plaid-link.schema";
 export * from "./schemas/stripe-connection.schema";

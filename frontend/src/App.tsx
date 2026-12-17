@@ -2,6 +2,8 @@ import { Link, Navigate, Route, Routes } from "react-router";
 import { WorkspacesPage } from "./pages/WorkspacesPage";
 import { WorkspaceAccountGroupsPage } from "./pages/WorkspaceAccountGroupsPage";
 import { WorkspaceAccountingMigrationPage } from "./pages/WorkspaceAccountingMigrationPage";
+import { WorkspaceBankReconciliationPage } from "./pages/WorkspaceBankReconciliationPage";
+import { WorkspaceBankReconciliationsPage } from "./pages/WorkspaceBankReconciliationsPage";
 import { WorkspaceCatalogItemsPage } from "./pages/WorkspaceCatalogItemsPage";
 import { WorkspaceChartOfAccountsPage } from "./pages/WorkspaceChartOfAccountsPage";
 import { WorkspaceCounterpartiesPage } from "./pages/WorkspaceCounterpartiesPage";
@@ -31,9 +33,9 @@ export function App() {
                 <span className="app-subtitle">
                     Workspaces, entities, the chart of accounts, account groups,
                     opening balances, Plaid connections, financial accounts,
-                    transactions, counterparties, catalog items, invoices,
-                    tasks, locks, accounting migrations &amp; reports via the
-                    Platform API
+                    bank reconciliations, transactions, counterparties, catalog
+                    items, invoices, tasks, locks, accounting migrations &amp;
+                    reports via the Platform API
                 </span>
             </header>
             <main className="app-main">
@@ -74,6 +76,14 @@ export function App() {
                         <Route
                             path="financial-accounts"
                             element={<WorkspaceFinancialAccountsPage />}
+                        />
+                        <Route
+                            path="bank-reconciliations"
+                            element={<WorkspaceBankReconciliationsPage />}
+                        />
+                        <Route
+                            path="bank-reconciliations/:bankReconciliationId"
+                            element={<WorkspaceBankReconciliationPage />}
                         />
                         <Route
                             path="transactions"

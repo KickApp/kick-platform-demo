@@ -58,7 +58,7 @@ flows:
   `/platform/v1/entities`, `/platform/v1/plaid-connections`,
   `/platform/v1/stripe-connections`,
   `/platform/v1/workspaces/:workspaceId/transactions`,
-  `/platform/v1/financial-accounts`,
+  `/platform/v1/financial-accounts`, `/platform/v1/bank-reconciliations`,
   `/platform/v1/entities/:entityId/chart-of-accounts`,
   `/platform/v1/entities/:entityId/account-groups`,
   `/platform/v1/entities/:entityId/opening-balances`,
@@ -94,7 +94,8 @@ flows:
   preparing categorization and generating migration transaction rules for an
   ineligible workspace answer 422, and writes on a workspace on the
   Read-only plan answer 403, as do catalog items and invoices on a plan
-  without invoicing. The contract declares the same error superset
+  without invoicing and bank reconciliations on a plan without
+  reconciliation. The contract declares the same error superset
   on every route. The invoice `send` route alone also declares 503 (Kick
   couldn't run its outbound email check); its handler relays that itself,
   because widening `forwardUpstreamError` to 503 would break the typing of
@@ -291,8 +292,9 @@ the invoice page only offers writes Kick accepts. Re-read those descriptions whe
 
 ## Vendored resources and deliberate gaps
 
-Nineteen resources are vendored: the organization, workspaces, entities, Plaid
-connections, Stripe connections, financial accounts, transactions, the chart of accounts, account
+Twenty resources are vendored: the organization, workspaces, entities, Plaid
+connections, Stripe connections, financial accounts, bank reconciliations,
+transactions, the chart of accounts, account
 groups, opening balances, counterparties, catalog items, invoices, locks,
 tasks, task groups, accounting migrations, journal entries and reports. Some upstream routes are
 intentionally left out:
@@ -333,6 +335,22 @@ intentionally left out:
   `forceDeletion=true`, which the UI offers only after that 409. A move or a
   delete changes what other tabs read, so the row invalidates the
   transactions, chart-of-accounts, journal-entry and report queries too.
+- Bank reconciliations: the whole upstream surface, `list` and `get`, which
+  is read-only (kickapp/kick#20726; until that is deployed both answer 404).
+  Like financial accounts they sit under `/platform/v1/bank-reconciliations`:
+  `list` names its workspace in a required `workspaceId` query param, with
+  optional `entityIds` and `financialAccountIds` (an id outside the workspace
+  answers 400), and `get` addresses one reconciliation by its uuid. A row is
+  one reconciled statement period and references its account by uuid only,
+  so the tab resolves names through `useWorkspaceFinancialAccounts`, which
+  walks the whole financial-account listing under a key the financial
+  account writes already invalidate. `get` is the only route carrying
+  `balances`, so unlike transactions or the chart of accounts the detail page
+  calls it rather than reusing the listing row. `bookBalance` reads the
+  cash-basis ledger only (consistent with [Cash basis only](#cash-basis-only))
+  and is null, with `adjustments`, when the account maps to no ledger line.
+  Checks dated within the period count in both `outstandingChecks` and
+  `unreconciledTransactions`, so the page derives no difference from them.
 - Transactions: `list` and `update`. The upstream `get` is not vendored — the
   listing already carries the whole row, and its `ids` filter is how the task
   page fetches the transactions a task covers. The other list filters
@@ -572,7 +590,7 @@ should say about two sets of books.
    `/platform/v1/workspaces/:workspaceId/transactions` versus
    `/platform/v1/entities/:entityId/chart-of-accounts`, while a few (financial
    accounts, locks) sit at the top level and take `workspaceId` as a query
-   param. An entity-scoped
+   param (bank reconciliations do too). An entity-scoped
    resource shown in the workspace view needs an entity picker, the way
    `WorkspaceReportsPage` does it.
 2. Vendor the wire-shape schemas into `shared/src/schemas/<resource>.schema.ts`
