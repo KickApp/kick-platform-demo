@@ -3,7 +3,7 @@
 Demo app for the [Kick](https://kick.co) Platform API: a React frontend and a
 small Express BFF backend covering the **organization**, **workspaces**,
 **entities**, **Plaid connections**, **Stripe connections**, **financial
-accounts**, **transactions**,
+accounts**, **bank reconciliations**, **transactions**,
 the **chart of accounts**, **account groups**, **opening balances**,
 **counterparties**, **catalog items**, **invoices**, entity **locks**,
 **tasks** and **task groups**,
@@ -11,7 +11,7 @@ the **chart of accounts**, **account groups**, **opening balances**,
 **journal entries** they migrate) and **reports** through the external Platform
 API.
 
-Opening a workspace gives fifteen tabs: manage its entities, manage an entity's
+Opening a workspace gives sixteen tabs: manage its entities, manage an entity's
 chart of accounts (create, rename, move between groups, archive, delete),
 manage the account groups arranging that chart into a hierarchy, set the
 accounts' opening balances and adjustments (see
@@ -20,7 +20,9 @@ partner created (list, connect through Plaid Link, delete), manage the
 workspace's financial accounts of every source (rename, change bookkeeping
 dates, move to another entity, delete — see
 [Financial accounts](#financial-accounts)) and connect a Stripe account by its
-hand-entered id (see [Stripe connections](#stripe-connections)), read the workspace's transactions
+hand-entered id (see [Stripe connections](#stripe-connections)), read the
+reconciled statement periods of those accounts and their balance breakdowns
+(see [Bank reconciliations](#bank-reconciliations)), read the workspace's transactions
 across every entity and recategorize them, manage the workspace's
 counterparties (create, edit, disable, delete, merge — see
 [Counterparties](#counterparties)), manage the catalog items it sells and
@@ -180,6 +182,14 @@ curl -s -X POST "http://localhost:4001/api/platform/v1/financial-accounts/<uuid>
 # Delete a financial account and its transactions (409 when manual journal
 # entries post to it; forceDeletion=true deletes those too)
 curl -s -X DELETE "http://localhost:4001/api/platform/v1/financial-accounts/<uuid>?forceDeletion=true"
+
+# List the reconciled statement periods of a workspace's financial accounts,
+# ordered by closing date (entityIds and financialAccountIds narrow it; 403 on a
+# plan without bank reconciliation)
+curl -s "http://localhost:4001/api/platform/v1/bank-reconciliations?workspaceId=<uuid>&financialAccountIds=<uuid>"
+
+# Retrieve one reconciled period with its balance breakdown
+curl -s "http://localhost:4001/api/platform/v1/bank-reconciliations/<uuid>"
 
 # List transactions of a workspace within an inclusive date range
 curl -s "http://localhost:4001/api/platform/v1/workspaces/<uuid>/transactions?startDate=2026-01-01&endDate=2026-01-31"
@@ -562,6 +572,28 @@ success the form reports the connection and the created account (a payment
 processor assigned to the entity), whose first sync has started; the account
 then appears in the list below like any other. The Platform API has no route
 to list or delete Stripe connections, so the account is managed from this tab.
+
+## Bank reconciliations
+
+The Bank reconciliations tab lists the statement periods reconciled in Kick
+through `GET /platform/v1/bank-reconciliations`, ordered by closing date. Like
+financial accounts the route sits at the top level and names its workspace in
+a required `workspaceId` query param; `entityIds` and `financialAccountIds`
+narrow it, and the tab offers both as filters (the account options follow the
+chosen entity). Each row carries the period, its opening balance, the
+statement ending balance it was reconciled to, when it was completed and
+whether Kick did it automatically.
+
+The surface is read-only: reconciling still happens in the Kick app. Opening a
+period calls `GET /platform/v1/bank-reconciliations/:bankReconciliationId`,
+which adds the balance breakdown — the book balance (the account's line on the
+cash-basis ledger at the closing date, absent when the account isn't mapped to
+one), outstanding checks, unreconciled transactions such as deposits in
+transit, and manual adjustments. Checks dated within the period count in both
+outstanding checks and unreconciled transactions, so the page shows the
+figures as reported rather than deriving a difference. A workspace whose plan
+doesn't include bank reconciliation answers `403` on both routes, and the tab
+shows Kick's message.
 
 ## Webhooks
 
@@ -947,7 +979,8 @@ backend/   Express BFF: authenticates to Kick, passes requests/errors through,
            logs incoming webhooks
 frontend/  React app: workspaces list/create/change-plan, then per-workspace entities,
            chart of accounts, account groups, opening balances, Plaid connections,
-           financial accounts, transactions, counterparties, catalog items, invoices,
+           financial accounts, bank reconciliations, transactions, counterparties,
+           catalog items, invoices,
            tasks, task groups, locks, accounting migration and reports tabs
 ```
 
