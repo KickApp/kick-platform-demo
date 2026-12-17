@@ -197,6 +197,26 @@ export const platformRouter = s.router(platformContract, {
             return forwardUpstreamError(result);
         },
     },
+    bankReconciliations: {
+        list: async ({ query }) => {
+            const result = await kickClient.bankReconciliations.list({
+                query,
+            });
+            if (result.status === 200) {
+                return { status: 200, body: result.body };
+            }
+            return forwardUpstreamError(result);
+        },
+        get: async ({ params }) => {
+            const result = await kickClient.bankReconciliations.get({
+                params,
+            });
+            if (result.status === 200) {
+                return { status: 200, body: result.body };
+            }
+            return forwardUpstreamError(result);
+        },
+    },
     chartOfAccounts: {
         list: async ({ params, query }) => {
             const result = await kickClient.chartOfAccounts.list({

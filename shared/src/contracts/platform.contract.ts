@@ -6,6 +6,12 @@ import {
     platformAccountingMigrationResponseSchema,
 } from "../schemas/accounting-migration.schema";
 import {
+    platformBankReconciliationPathParamsSchema,
+    platformBankReconciliationResponseSchema,
+    platformBankReconciliationsListQuerySchema,
+    platformBankReconciliationsListResponseSchema,
+} from "../schemas/bank-reconciliation.schema";
+import {
     platformJournalEntriesBulkCreateBodySchema,
     platformJournalEntriesBulkCreateResponseSchema,
     platformJournalEntriesListQuerySchema,
@@ -471,6 +477,37 @@ const financialAccountsContract = c.router(
         },
     },
     { pathPrefix: "/platform/v1/financial-accounts" },
+);
+
+/**
+ * Bank reconciliations are read-only on the Platform API. Like financial
+ * accounts they sit at the top level: `list` names its workspace in a required
+ * `workspaceId` query param and `get` addresses one reconciliation by its uuid,
+ * adding the period's balance breakdown. A workspace whose plan does not
+ * include bank reconciliation answers 403 on both.
+ */
+const bankReconciliationsContract = c.router(
+    {
+        list: {
+            method: "GET",
+            path: "",
+            query: platformBankReconciliationsListQuerySchema,
+            responses: {
+                200: platformBankReconciliationsListResponseSchema,
+                ...errorResponses,
+            },
+        },
+        get: {
+            method: "GET",
+            path: "/:bankReconciliationId",
+            pathParams: platformBankReconciliationPathParamsSchema,
+            responses: {
+                200: platformBankReconciliationResponseSchema,
+                ...errorResponses,
+            },
+        },
+    },
+    { pathPrefix: "/platform/v1/bank-reconciliations" },
 );
 
 /**
@@ -1178,6 +1215,7 @@ export const platformContract = c.router({
     stripeConnections: stripeConnectionsContract,
     transactions: transactionsContract,
     financialAccounts: financialAccountsContract,
+    bankReconciliations: bankReconciliationsContract,
     chartOfAccounts: chartOfAccountsContract,
     accountGroups: accountGroupsContract,
     openingBalances: openingBalancesContract,

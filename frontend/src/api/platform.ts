@@ -18,6 +18,7 @@ import {
     type PlatformCounterpartyCreateBody,
     type PlatformCounterpartyMergeBody,
     type PlatformCounterpartyUpdateBody,
+    type PlatformFinancialAccount,
     type PlatformFinancialAccountUpdateBody,
     type PlatformLock,
     type PlatformMergeAccountsBody,
@@ -210,6 +211,61 @@ export async function fetchFinancialAccounts(query: {
     const result = await api.financialAccounts.list({ query });
     if (result.status === 200) {
         return result.body;
+    }
+    throw toApiError(result);
+}
+
+/**
+ * Bank reconciliations reference their account by uuid only, so the pages
+ * showing them walk every page of the listing to resolve names and fill the
+ * account filter.
+ */
+export async function fetchAllWorkspaceFinancialAccounts(
+    workspaceId: string,
+): Promise<PlatformFinancialAccount[]> {
+    const accounts: PlatformFinancialAccount[] = [];
+    let offset = 0;
+    let total = 0;
+    do {
+        const result = await api.financialAccounts.list({
+            query: {
+                workspaceId,
+                limit: PLATFORM_PAGE_LIMIT_MAX,
+                offset,
+            },
+        });
+        if (result.status !== 200) {
+            throw toApiError(result);
+        }
+        accounts.push(...result.body.data);
+        total = result.body.pagination.total;
+        offset += PLATFORM_PAGE_LIMIT_MAX;
+    } while (accounts.length < total);
+    return accounts;
+}
+
+/** Ordered by closing date; a workspace without reconciliation answers 403. */
+export async function fetchBankReconciliations(query: {
+    workspaceId: string;
+    entityIds?: string[];
+    financialAccountIds?: string[];
+    limit: number;
+    offset: number;
+}) {
+    const result = await api.bankReconciliations.list({ query });
+    if (result.status === 200) {
+        return result.body;
+    }
+    throw toApiError(result);
+}
+
+/** Adds the period's balance breakdown to the listing row. */
+export async function fetchBankReconciliation(bankReconciliationId: string) {
+    const result = await api.bankReconciliations.get({
+        params: { bankReconciliationId },
+    });
+    if (result.status === 200) {
+        return result.body.bankReconciliation;
     }
     throw toApiError(result);
 }
